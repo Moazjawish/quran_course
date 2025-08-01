@@ -14,19 +14,23 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias([
-            'role' => RoleMiddleware::class,
-            'restrict_student' => RestrictStudentAccess::class,
-        ]);
-        $middleware->append([
-            \Illuminate\Http\Middleware\HandleCors::class,
-        ]);
-        $middleware->api([
-            \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
-            \Illuminate\Routing\Middleware\SubstituteBindings::class,
-        ]);
-    })
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->alias([
+        'role' => RoleMiddleware::class,
+        'restrict_student' => RestrictStudentAccess::class,
+    ]);
+
+    $middleware->append([
+        \Illuminate\Http\Middleware\HandleCors::class,
+    ]);
+
+    $middleware->api([
+        \Illuminate\Session\Middleware\StartSession::class, 
+        \Illuminate\Routing\Middleware\ThrottleRequests::class . ':api',
+        \Illuminate\Routing\Middleware\SubstituteBindings::class,
+    ]);
+})
+
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })->create();

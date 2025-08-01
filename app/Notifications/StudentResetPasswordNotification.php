@@ -14,10 +14,10 @@ class StudentResetPasswordNotification extends Notification
     /**
      * Create a new notification instance.
      */
-    public $token;
-    public function __construct($token)
+    public $otp;
+    public function __construct($otp)
     {
-        $this->token = $token;
+        $this->otp = $otp;
     }
 
     /**
@@ -33,14 +33,15 @@ class StudentResetPasswordNotification extends Notification
     /**
      * Get the mail representation of the notification.
      */
+
     public function toMail(object $notifiable): MailMessage
     {
-        $resetUrl = url("/reset-password?token={$this->token}&email={$notifiable->email}");
         return (new MailMessage)
-            ->subject('Reset Your Password')
-            ->line('Click the button below to reset your password.')
-            ->action('Reset Password', $resetUrl)
-            ->line('This link will expire in 60 minutes.');
+        ->from('no-reply@yakhtmoon.com', 'Yakhtmoon_management')
+        ->subject('Your OTP for Password Reset')
+        ->markdown('vendor.notifications.email', [
+            'otp' => $this->otp,
+        ]);
     }
 
     /**

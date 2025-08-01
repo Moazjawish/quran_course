@@ -15,6 +15,14 @@ class StudentResource extends JsonResource
     public function toArray(Request $request): array
     {
         $data = getStudentRelations($this->name);
+        $tahfeez_instructor = $data->courses()->where('type', 'TahfeezCourse')
+            ->with('instructors')
+            ->get()
+            ->pluck('instructors')
+            ->flatten()
+            ->unique('id')
+            ->values();
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -33,6 +41,7 @@ class StudentResource extends JsonResource
             'attendances' =>$data->attendances,
             'courses' =>$data->courses,
             'exams' =>$data->studentExams,
+            'instructor' => $tahfeez_instructor,
         ];
     }
 }

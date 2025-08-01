@@ -23,32 +23,59 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', Rule::unique('students'), 'regex:/(^([a-zA-Z]+)(\d+)?$)/u','min:7'],
+            'name' => ['required', Rule::unique('students'), 'regex:/^[\p{Arabic} ]{6,}$/u'],
             'email' => ['required' , 'email', Rule::unique('students'),],
             'password' => ['required' , 'min:3','confirmed'],
             'certificate' => ['required' , 'min:3'],
             'student_img' => ['required', 'image'],
             'birth_date' => ['required'],
             'quran_memorized_parts' => ['required' , ],
-            'quran_passed_parts' => ['required' , ],
-            'phone_number' => ['required' , ],
+            'quran_passed_parts' => ['required'  ],
+            'phone_number' => ['required'  ],
             'address' => ['required' , 'min:3'],
             'enroll_date' => ['required'],
             'reset_password_token' => ['nullable' , 'min:3', 'nullable'],
         ];
     }
 
-    public function messages()
-    {
-        return [
+public function messages(): array
+{
+    return [
+        'name.required' => 'الاسم مطلوب.',
+        'name.unique' => 'الاسم مستخدم بالفعل.',
+        'name.regex' => 'يجب أن يحتوي الاسم على أحرف فقط ويمكن أن يتبعها أرقام.',
+        'name.min' => 'يجب ألا يقل الاسم عن 7 أحرف.',
 
-            'name.unique' => 'the username is exist',
-            'name.regex' => 'invalid username ',
-            'email.unique' => 'the email is exist',
-            'password.min' => 'the password must be at least 5 characters',
-            'password.confirmed' => 'the password dismatch',
-            'phoneNumber.regex' => 'invalid phone number',
-        ];
-    }
+        'email.required' => 'البريد الإلكتروني مطلوب.',
+        'email.email' => 'يجب إدخال بريد إلكتروني صالح.',
+        'email.unique' => 'البريد الإلكتروني مستخدم بالفعل.',
+
+        'password.required' => 'كلمة المرور مطلوبة.',
+        'password.min' => 'يجب ألا تقل كلمة المرور عن 3 أحرف.',
+        'password.confirmed' => 'تأكيد كلمة المرور غير مطابق.',
+
+        'certificate.required' => 'الشهادة مطلوبة.',
+        'certificate.min' => 'يجب ألا تقل الشهادة عن 3 أحرف.',
+
+        'student_img.required' => 'صورة الطالب مطلوبة.',
+        'student_img.image' => 'يجب أن يكون الملف صورة.',
+
+        'birth_date.required' => 'تاريخ الميلاد مطلوب.',
+
+        'quran_memorized_parts.required' => 'عدد أجزاء القرآن المحفوظة مطلوب.',
+
+        'quran_passed_parts.required' => 'عدد أجزاء القرآن المجتازة مطلوب.',
+
+        'phone_number.required' => 'رقم الهاتف مطلوب.',
+
+        'address.required' => 'العنوان مطلوب.',
+        'address.min' => 'يجب ألا يقل العنوان عن 3 أحرف.',
+
+        'enroll_date.required' => 'تاريخ التسجيل مطلوب.',
+
+        'reset_password_token.min' => 'يجب ألا يقل رمز إعادة تعيين كلمة المرور عن 3 أحرف.',
+    ];
+}
+
 
 }

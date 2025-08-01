@@ -7,8 +7,27 @@ use App\Models\Lesson;
 use App\Models\Student;
 use Illuminate\Support\Facades\Storage;
 
-if(!function_exists('handleFileUpload'))
-{
+// if(!function_exists('handleFileUpload'))
+// {
+//     function handleFileUpload($file, $type, $directory, $old_path = null)
+//     {
+//         if ($type === 'update' && $old_path) {
+//             if (Storage::disk('public')->exists($old_path)) {
+//                 Storage::disk('public')->delete($old_path);
+//             }
+//         }
+//         $file_name = time() . '_' . $file->hashName();
+//         $new_path = $file->storeAs($directory, $file_name, 'public');
+//         // return env('APP_URL') . '/storage/' . $new_path;
+//         return asset(Storage::url($new_path));
+
+//     }
+// }
+
+
+
+
+if (!function_exists('handleFileUpload')) {
     function handleFileUpload($file, $type, $directory, $old_path = null)
     {
         if ($type === 'update' && $old_path) {
@@ -16,11 +35,22 @@ if(!function_exists('handleFileUpload'))
                 Storage::disk('public')->delete($old_path);
             }
         }
+
         $file_name = time() . '_' . $file->hashName();
         $new_path = $file->storeAs($directory, $file_name, 'public');
-        return env('APP_URL') . '/storage/' . $new_path;
+
+        $full_path = storage_path('app/public/' . $new_path);
+        if (!file_exists($full_path)) {
+            \Illuminate\Support\Facades\Log::error("Uploaded file not found at: " . $full_path);
+        }
+
+        return asset('storage/' . $new_path);
     }
 }
+
+
+
+
 
 if(!function_exists('getCourseRelations'))
 {

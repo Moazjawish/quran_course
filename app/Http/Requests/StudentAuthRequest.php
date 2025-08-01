@@ -27,14 +27,16 @@ class StudentAuthRequest extends FormRequest
         ];
     }
 
-    public function messages() : array
-    {
-        return [
-            'email.required' => 'Please enter your email',
-            'email.email' => 'Please enter a valid email',
-            'email.exists' => 'The email is not found',
-            'password.required' => 'Please enter your password',
-            'password.min' => 'the password must be at least 5 characters',
-        ];
-    }
+ public function messages(): array
+{
+    return [
+        'email.required' => 'البريد الإلكتروني مطلوب.',
+        'email.email' => 'يجب إدخال بريد إلكتروني صالح.',
+        'email.exists' => 'هذا البريد الإلكتروني غير مسجل.',
+
+        'password.required' => 'كلمة المرور مطلوبة.',
+        'password.min' => 'يجب ألا تقل كلمة المرور عن 5 أحرف.',
+    ];
+}
+
 }

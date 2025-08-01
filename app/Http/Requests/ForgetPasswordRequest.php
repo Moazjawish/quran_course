@@ -25,4 +25,15 @@ class ForgetPasswordRequest extends FormRequest
             'email' => ['required', 'email'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'email.required' => 'البريد الإلكتروني مطلوب.',
+            'email.email' => 'يجب إدخال بريد إلكتروني صالح.',
+        ];
+    }
+
+
+
 }

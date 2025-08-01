@@ -35,4 +35,12 @@ class Course extends Model
     {
         return $this->belongsToMany(Lesson::class);
     }
+
+    public function studentRecitation()
+    {
+        // return $this->belongsTo(StudentRecitation::class, 'student_recitation_id');
+        return $this->hasMany(StudentRecitation::class);
+    }
+
 }
+

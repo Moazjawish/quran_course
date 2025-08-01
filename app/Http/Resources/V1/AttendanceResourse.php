@@ -16,7 +16,7 @@ class AttendanceResourse extends JsonResource
         $data = getAttendanceRelations($this->id);
         return [
             'id' => $this->id,
-            'lesson_details' => $data->lessons,
+            'lesson' => $data->lessons,
             'student' =>   $data->students,
             'student_attendance' => $this->student_attendance,
             'student_attendance_time' => $this->student_attendance_time,

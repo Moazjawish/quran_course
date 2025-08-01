@@ -27,14 +27,15 @@ class ResetPasswordRequest extends FormRequest
             'password' => ['required', 'confirmed'],
         ];
     }
-
-    public function messages()
+    public function messages(): array
     {
         return [
-            'email.required' => 'الرجاء إدخال الإيميل',
-            'email.email' => ' الرجاء إدخال الإيميل بشكل صحيح',
-            'password.required' => 'ادخل كلمة المرور',
-            'password.confirmed' => 'ادخل تأكيد كلمة المرور',
+            'email.required' => 'البريد الإلكتروني مطلوب.',
+            'email.email' => 'يجب إدخال بريد إلكتروني صالح.',
+            'token.required' => 'رمز الاستعادة مطلوب.',
+            'password.required' => 'كلمة المرور مطلوبة.',
+            'password.confirmed' => 'تأكيد كلمة المرور غير متطابق.',
         ];
     }
+
 }

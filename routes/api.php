@@ -3,6 +3,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\{
     AttendanceController,
+    ContactController,
     CourseController,
     CourseFileController,
     ExamController,
@@ -21,10 +22,10 @@ Route::get('/user', function (Request $request) {
 
 
 Route::group(['prefix' => 'v1',  'middleware' => 'auth:sanctum'], function(){
-// Route::group(['prefix' => 'v1'], function(){
 
     // students
     Route::group(['prefix' => 'students'] ,function(){
+        Route::get('/qr',[StudentController::class, 'generateQrTokensForAllStudents']);
         Route::get('', [StudentController::class, 'index']);
         Route::get('/{id}', [StudentController::class, 'show']);
 
@@ -90,13 +91,12 @@ Route::group(['prefix' => 'v1',  'middleware' => 'auth:sanctum'], function(){
     //atten
     Route::group(['prefix' => 'atten'], function(){
         Route::get('', [AttendanceController::class, 'index']);
-        Route::get('/{id} ', [AttendanceController::class, 'show']);
-        Route::post('store', [AttendanceController::class, 'store']);
-        Route::post('update/{id}', [AttendanceController::class, 'update']);
+        Route::get('/{lesson_id} ', [AttendanceController::class, 'getLessonAttendances']);
+        Route::get('store/{lesson_id}', [AttendanceController::class, 'store']);
+        Route::post('update/{lesson_id}', [AttendanceController::class, 'update']);
         Route::delete('destroy/{id}', [AttendanceController::class, 'destroy']);
-        Route::post('updateStudent/{lesson_id}/{student_id}', [AttendanceController::class, 'updateStudentAttendance']);
+        Route::get('/qr', [AttendanceController::class, 'QrCode']);
     });
-
     //student_exam
     Route::group(['prefix' => 'stdExam'], function(){
         Route::get('', [StudentExamController::class, 'index']);
@@ -117,45 +117,30 @@ Route::group(['prefix' => 'v1',  'middleware' => 'auth:sanctum'], function(){
     Route::group(['prefix' => 'recitation'],function(){
         Route::get('/',[StudentRecitationController::class, 'index']);
         Route::get('/{lesson_id}',[StudentRecitationController::class, 'show']);
-        Route::post('store/{lesson_id}',[StudentRecitationController::class, 'store']);
-        Route::post('update/{lesson_id}',[StudentRecitationController::class, 'update']);
+        Route::get('/course/{course_id}', [StudentRecitationController::class, 'showByCourse']);
+        Route::post('store/{course_id}/{lesson_id}',[StudentRecitationController::class, 'store']);
+        Route::post('update/{course_id}/{lesson_id}',[StudentRecitationController::class, 'update']);
         Route::delete('delete/{lesson_id}',[StudentRecitationController::class, 'delete']);
     });
-});
 
+    Route::post('/contact',[ContactController::class,'send']);
+});
 
 // Authentication:
 Route::group(['prefix' => 'v1'], function(){
     Route::group(['prefix' => 'students'], function(){
         Route::post('/login' , [StudentAuthController::class , 'login']);
         Route::middleware('auth:sanctum')->post('/logout' , [StudentAuthController::class , 'logout']);
-
-        Route::post('/forgot-password', [StudentAuthController::class, 'sendResetLinkEmail']);
-        Route::post('/reset-password', [StudentAuthController::class, 'reset']);
+        Route::post('/send-otp', [StudentAuthController::class, 'sendOtp']);
+        Route::post('/check-otp', [StudentAuthController::class, 'checkOtp']);
+        Route::post('/reset-password', [StudentAuthController::class, 'resetPassword']);
     });
 
 Route::group(['prefix' => 'instructors'], function(){
         Route::post('/login' , [InstructorAuthController::class , 'login']);
         Route::middleware('auth:sanctum')->post('/logout' , [InstructorAuthController::class , 'logout']);
-
-        Route::post('/forgot-password',[InstructorAuthController::class, 'sendResetLinkEmail']);
-        Route::post('/reset-password', [InstructorAuthController::class, 'reset']);
+        Route::post('/send-otp',[InstructorAuthController::class, 'sendOtp']);
+        Route::post('/check-otp', [InstructorAuthController::class, 'checkOtp']);
+        Route::post('/reset-password', [InstructorAuthController::class, 'resetPassword']);
     });
-
 });
-
-
-/*
-student
-    email: moazsham9@gmail.com
-    password: 111111
-
-instructor:
-    email: moazoo@gmail.com
-    password: 111111
-
-admin:
-    email: admin@gmail.com
-    password: 111111
-    */
-

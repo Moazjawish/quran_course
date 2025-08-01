@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Http\Resources\V1;
-
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,6 +14,14 @@ class InstructorResource extends JsonResource
     public function toArray(Request $request): array
     {
         $data = getInstructorRelations($this->email);
+        $group_students = $data->courses()
+            ->where('type', 'TahfeezCourse')
+            ->with('students')
+            ->get()
+            ->pluck('students')
+            ->flatten()
+            ->unique('id') // Optional: to avoid duplicates
+            ->values();
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -29,8 +36,9 @@ class InstructorResource extends JsonResource
             'address' => $this->address,
             'birth_date' => $this->birth_date,
             'role' => $this->role,
-            'courses' => $data->courses,
-            'lessons' => $data->lessons,
+            'courses'  => $data->courses,
+            'lessons'  => $data->lessons,
+            'students' => $group_students,
         ];
     }
 }

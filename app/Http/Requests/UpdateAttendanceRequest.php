@@ -31,8 +31,19 @@ class UpdateAttendanceRequest extends FormRequest
             // 'instructor_attendance_time' => ['required'],
         ];
     }
-    public function messages()
-    {
-        return[''];
-    }
+public function messages(): array
+{
+    return [
+        'lesson_id.required' => 'معرّف الدرس مطلوب.',
+        'lesson_id.exists' => 'الدرس المحدد غير موجود.',
+
+        'student_id.required' => 'معرّف الطالب مطلوب.',
+        'student_id.exists' => 'الطالب المحدد غير موجود.',
+
+        'student_attendance.required' => 'حالة حضور الطالب مطلوبة.',
+
+        'student_attendance_time.required' => 'وقت حضور الطالب مطلوب.',
+    ];
+}
+
 }

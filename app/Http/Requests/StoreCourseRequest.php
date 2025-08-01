@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Carbon\Carbon;
+use Illuminate\Validation\Rule;
+
 class StoreCourseRequest extends FormRequest
 {
     /**
@@ -22,13 +24,14 @@ class StoreCourseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required','regex:/^[a-zA-Z]+$/u'],
-            'title' => ['required', 'regex:/^[a-zA-Z]+$/u'],
-            'description' => ['required'],
-            'duration' => ['required'],
+            'type' => ['required','regex:/^[\p{Arabic} ]{2,}$/u'],
+            'title' => ['required', 'regex:/^[\p{Arabic} ]{6,}$/u', Rule::unique('courses', 'title')->ignore($this->route('id'))],
+            'description' => ['required','max:500'],
             'level' => ['required'],
-            'image' => ['required', 'image'],
+            'image' => ['required', 'image', 'max:2048'],
             'course_start_time' => ['required'],
+            'file_name' => ['required'],
+            'file_path' => ['required', 'file'],
             'start_date' => ['required','date' ,'date_format:Y-m-d','after:'. Carbon::now()],
             'expected_end_date' => ['required','date','date_format:Y-m-d','after:start_date'],
             'course_student_id' => ['required','array'],
@@ -38,12 +41,48 @@ class StoreCourseRequest extends FormRequest
         ];
     }
 
-    public function messages()
-    {
-        return[
-            'start_date' => "the course start date must be after  " . Carbon::now()->toDateString(),
-            'title.regex' => "numbers or special character are not allowed",
-            'type.regex' => "numbers or special character are not allowed",
-        ];
-    }
+ public function messages(): array
+{
+    return [
+        'type.required' => 'نوع الدورة مطلوب.',
+        'type.regex' => 'يجب أن يحتوي نوع الدورة على أحرف فقط.',
+
+        'title.required' => 'عنوان الدورة مطلوب.',
+        'title.regex' => 'يجب أن يحتوي عنوان الدورة على أحرف فقط.',
+
+        'description.required' => 'الوصف مطلوب.',
+        'description.max' => 'يجب ألا يتجاوز الوصف 500 حرف.',
+
+        'level.required' => 'المستوى مطلوب.',
+
+        'image.required' => 'صورة الدورة مطلوبة.',
+        'image.image' => 'يجب أن يكون الملف صورة.',
+        'image.max' => 'يجب ألا يتجاوز حجم الصورة 2 ميجابايت.',
+
+        'course_start_time.required' => 'وقت بدء الدورة مطلوب.',
+
+        'file_name.required' => 'اسم الملف مطلوب.',
+        'file_path.required' => 'مسار الملف مطلوب.',
+        'file_path.file' => 'يجب أن يكون الملف مرفقًا صالحًا.',
+
+        'start_date.required' => 'تاريخ البدء مطلوب.',
+        'start_date.date' => 'تاريخ البدء غير صالح.',
+        'start_date.date_format' => 'يجب أن يكون تنسيق تاريخ البدء على الشكل: YYYY-MM-DD.',
+        'start_date.after' => 'يجب أن يكون تاريخ البدء بعد التاريخ الحالي.',
+
+        'expected_end_date.required' => 'تاريخ الانتهاء المتوقع مطلوب.',
+        'expected_end_date.date' => 'تاريخ الانتهاء غير صالح.',
+        'expected_end_date.date_format' => 'يجب أن يكون تنسيق تاريخ الانتهاء على الشكل: YYYY-MM-DD.',
+        'expected_end_date.after' => 'يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.',
+
+        'course_student_id.required' => 'قائمة الطلاب مطلوبة.',
+        'course_student_id.array' => 'يجب أن تكون قائمة الطلاب مصفوفة.',
+        'course_student_id.*.exists' => 'أحد الطلاب المحددين غير موجود.',
+
+        'course_instructor_id.required' => 'قائمة المعلمين مطلوبة.',
+        'course_instructor_id.array' => 'يجب أن تكون قائمة المعلمين مصفوفة.',
+        'course_instructor_id.*.exists' => 'أحد المعلمين المحددين غير موجود.',
+    ];
+}
+
 }

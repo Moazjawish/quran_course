@@ -23,10 +23,11 @@ class Lesson extends Model
 
     public function attendances()
     {
-        return $this->belongsTo(Attendance::class, 'attendance_id');
+        return $this->hasMany(Attendance::class);
     }
     public function studentRecitation()
     {
-        return $this->belongsTo(StudentRecitation::class, 'lesson_id');
+        // return $this->belongsTo(StudentRecitation::class, 'lesson_id');
+        return $this->hasMany(StudentRecitation::class);
     }
 }

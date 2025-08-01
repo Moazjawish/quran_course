@@ -25,7 +25,7 @@ class CourseResource extends JsonResource
             "description"=> $this->description,
             "level"=>  $this->level,
             "image"=>  $this->image,
-            'related_exams' => $data->exams,
+            'exams' => $data->exams,
             'course_files' => $data->courseFiles,
             'students' => $data->students,
             'instructor' => $data->instructors,

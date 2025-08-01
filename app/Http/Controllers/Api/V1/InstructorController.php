@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-
 use App\Models\Instructor;
 use App\Http\Requests\StoreInstructorRequest;
 use App\Http\Requests\UpdateInstructorRequest;
@@ -42,6 +41,7 @@ class InstructorController extends Controller
         {
             $validated['instructor_img'] = handleFileUpload($request->file("instructor_img"), 'store', "instructorsImg");
         }
+
         $instructor = Instructor::create([
             'name' => $validated['name'],
             'email' => $validated['email'],

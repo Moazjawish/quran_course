@@ -24,12 +24,23 @@ class StoreLessonRequest extends FormRequest
         return [
             'course_id' => ['required','exists:courses,id'],
             'instructor_id' => ['required','exists:instructors,id'],
-            'lesson_title' => ['required', 'min:3', Rule::unique('lessons')],
+            'lesson_title' => ['required', 'regex:/^[\p{Arabic} ]{6,}$/u', Rule::unique('lessons', 'lesson_title')->ignore($this->route('id'))],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'course_id.required' => 'معرّف الدورة مطلوب.',
+            'course_id.exists' => 'الدورة المحددة غير موجودة.',
+
+            'instructor_id.required' => 'معرّف المعلم مطلوب.',
+            'instructor_id.exists' => 'المعلم المحدد غير موجود.',
+
+            'lesson_title.required' => 'عنوان الدرس مطلوب.',
+            'lesson_title.min' => 'يجب أن يحتوي عنوان الدرس على 3 أحرف على الأقل.',
+            'lesson_title.unique' => 'عنوان الدرس مستخدم بالفعل.',
         ];
     }
 
-    public function messages()
-    {
-        return[''];
-    }
+
 }

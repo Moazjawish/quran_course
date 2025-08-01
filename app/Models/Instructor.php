@@ -5,11 +5,13 @@ use App\Notifications\InstructorPasswordNotification;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
 use Illuminate\Auth\Passwords\CanResetPassword as CanResetPasswordTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class Instructor extends Model implements CanResetPasswordContract
+class Instructor extends Authenticatable implements CanResetPasswordContract
 {
     use HasApiTokens, HasFactory, CanResetPasswordTrait, Notifiable;
     protected $guarded = [];
@@ -46,4 +48,9 @@ class Instructor extends Model implements CanResetPasswordContract
         $this->notify(new InstructorPasswordNotification($token));
     }
 
+    protected $casts = [
+        'religious_qualifications' => 'array',
+        'quran_memorized_parts' => 'array',
+        'quran_passed_parts' => 'array',
+    ];
 }

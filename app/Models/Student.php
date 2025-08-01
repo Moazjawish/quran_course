@@ -33,7 +33,8 @@ class Student extends  Authenticatable implements CanResetPassword {
 
     public function studentRecitation()
     {
-        return $this->belongsTo(StudentRecitation::class, 'student_id');
+        // return $this->belongsTo(StudentRecitation::class, 'student_id');
+        return $this->hasMany(StudentRecitation::class);
     }
 
 /**
@@ -45,6 +46,8 @@ protected function casts(): array
     {
         return [
             'password' => 'hashed',
+            'quran_memorized_parts' => 'array',
+            'quran_passed_parts'=> 'array',
         ];
     }
 

@@ -28,13 +28,13 @@ class InstructorAuthRequest extends FormRequest
     }
     public function messages() : array
     {
-        return [
-            'email.required' => 'Please enter your email',
-            'email.email' => 'Please enter a valid email',
-            'email.exists' => 'The email is not found',
-            'password.required' => 'Please enter your password',
-            'password.min' => 'the password must be at least 5 characters',
-        ];
+    return [
+        'email.required' => 'البريد الإلكتروني مطلوب.',
+        'email.email' => 'يجب إدخال بريد إلكتروني صالح.',
+        'email.exists' => 'هذا البريد الإلكتروني غير مسجل.',
+        'password.required' => 'كلمة المرور مطلوبة.',
+        'password.min' => 'يجب أن تتكون كلمة المرور من 5 أحرف على الأقل.',
+    ];
     }
 
 }

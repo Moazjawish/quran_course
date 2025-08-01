@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Str;
 use App\Http\Requests\StudentAuthRequest;
+use App\Http\Resources\V1\StudentResource;
 use App\Models\Student;
+use App\Notifications\StudentResetPasswordNotification;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -20,15 +22,15 @@ class StudentAuthController extends Controller
         if(!$student || !Hash::check($validated['password'], $student->password))
         {
             throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.'],
+                'email' => ['المعلومات غير صحيحة'],
             ]);
         }
-        return [
-            'student' => $student,
+        return response()->json([
+            'student' =>new StudentResource($student),
             'token' => $student->createToken('student_token', ['rule:student'])->plainTextToken,
             'message' => 'Login successfully'
-        ];
-        
+        ]);
+
     }
 
     public function logout(Request $request)
@@ -41,40 +43,69 @@ class StudentAuthController extends Controller
     // ............
     // ............
 
-    public function sendResetLinkEmail(Request $request)
+    public function sendOtp(Request $request)
     {
         $request->validate(['email' => 'required|email']);
-
-        $status = Password::broker('students')->sendResetLink(
-            $request->only('email')
-        );
-
-        return $status === Password::RESET_LINK_SENT
-            ? response()->json(['message' => 'Password reset link sent.'])
-            : response()->json(['message' => 'Unable to send reset link.'], 400);
+        $student = Student::where('email', $request->email)->first();
+        if (!$student) {
+            return response()->json(['message' => 'Student not found'], 404);
+        }
+        $otp = rand(100000, 999999);
+        $student->reset_otp = $otp;
+        $student->otp_expires_at = Carbon::now()->addMinutes(10);
+        $student->otp_verified_at = null; // reset previous OTP state
+        $student->save();
+        $student->notify(new StudentResetPasswordNotification($otp));
+        $request->session()->put('password_reset_email', $student->email);
+        return response()->json(['message' => 'OTP sent to your email.']);
     }
 
-    // user click the link that send in email
-    public function reset(Request $request)
+
+    public function checkOtp(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
-            'token' => 'required|string',
-            'password' => 'required|string|min:8|confirmed',
+            'otp' => 'required|string',
+            'email' => 'required|string|email',
         ]);
-
-        $status = Password::broker('students')->reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                ])->save();
-            }
-        );
-
-        return $status === Password::PASSWORD_RESET
-            ? response()->json(['message' => 'Password has been reset.'])
-            : response()->json(['message' => 'Failed to reset password.'], 400);
+        $email = $request->email;
+        if (!$email) {
+            return response()->json(['message' => 'Email not found in session.'], 400);
+        }
+        $student = Student::where('email', $email)->first();
+        if (!$student ||!$student->reset_otp ||$student->reset_otp !== $request->otp ||now()->greaterThan($student->otp_expires_at))
+        {
+            return response()->json(['message' => 'Invalid or expired OTP.'], 400);
+        }
+        $student->otp_verified_at = now();
+        $student->save();
+        return response()->json(['message' => 'OTP is valid.']);
     }
+
+
+    // user click the link that send in email
+    public function resetPassword(Request $request)
+    {
+        $request->validate(['password' => 'required|string|min:5|confirmed','email' => 'required|string|email']);
+        // $email = $request->session()->get('password_reset_email');
+        $email = $request->email;
+        if (!$email)
+        {
+            return response()->json(['message' => 'Email session expired.'], 400);
+        }
+        $student = Student::where('email', $email)->first();
+        if (!$student ||!$student->otp_verified_at ||Carbon::parse($student->otp_verified_at)->addMinutes(10)->isPast())
+        {
+            return response()->json(['message' => 'OTP verification expired or invalid.'], 403);
+        }
+        $student->password = Hash::make($request->password);
+        $student->reset_otp = null;
+        $student->otp_expires_at = null;
+        $student->otp_verified_at = null;
+        $student->save();
+        // ✅ Optional: clear session
+        $request->session()->forget('password_reset_email');
+        return response()->json(['message' => 'Password reset successfully.']);
+    }
+
 
 }

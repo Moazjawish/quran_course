@@ -35,15 +35,16 @@ class CourseController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCourseRequest $request,
+    public function store(StoreCourseRequest $request
     // StoreCourseFileRequest $fileRequest
-    )
+)
     {
         $validated = $request->all();
         if($request->file('image'))
         {
             $validated['image'] = handleFileUpload($request->file("image"), 'store', 'courseImg');
         }
+
         $course = Course::create([
             'type' => $validated['type'],
             'title' => $validated['title'],
@@ -51,7 +52,6 @@ class CourseController extends Controller
             'start_date' => $validated['start_date'],
             'expected_end_date' => $validated['expected_end_date'],
             'description' => $validated['description'],
-            'duration' => $validated['duration'],
             'level' => $validated['level'],
             'image' => $validated['image']
         ]);
@@ -72,22 +72,18 @@ class CourseController extends Controller
             }
         }
 
-        if($request->lesson_id)
-        {
-            foreach($request->input('lesson_id') as $key => $val)
+        if($request->file_name && $request->file_path){
+            // $validation = $fileRequest->all();
+            if($request->file('file_path'))
             {
-                $course->lessons()->attach([$validated['lesson_id'][$key]]);
+                $validated['file_path'] = handleFileUpload($request->file('file_path'), 'store', 'courseFiles');
             }
+            $course->courseFiles()->create([
+                'course_id' => $course->id,
+                'file_name' => $validated['file_name'],
+                'file_path' => $validated['file_path'],
+            ]);
         }
-
-        // if($request->file_name && $request->file_path){
-        //     $validation = $fileRequest->all();
-        //     $course->courseFiles()->create([
-        //         'course_id' => $course->id,
-        //         'file_name' => $validation['file_name'],
-        //         'file_path' => $validation['file_path'],
-        //     ]);
-        // }
 
         return response()->json([
             'course' => new CourseResource($course)
@@ -137,16 +133,19 @@ class CourseController extends Controller
             'start_date' => $validated['start_date'],
             'expected_end_date' => $validated['expected_end_date'],
             'description' => $validated['description'],
-            'duration' => $validated['duration'],
             'level' => $validated['level'],
             'image' => $validated['image']
         ]);
 
         $course->students()->sync($validated['course_student_id']);
         $course->instructors()->sync($validated['course_instructor_id']);
-        $validatedFile = $fileRequest->all();
 
         if($request->file_name && $request->file_path){
+            $validatedFile = $fileRequest->all();
+            if($request->file('file_path'))
+            {
+                $validatedFile['file_path'] = handleFileUpload($request->file('file_path'), 'update', 'courseFiles');
+            }
             $course->courseFiles()->update([
                 'course_id' => $course->id,
                 'file_name' => $validatedFile['file_name'],

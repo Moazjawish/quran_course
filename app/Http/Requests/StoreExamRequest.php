@@ -23,15 +23,27 @@ class StoreExamRequest extends FormRequest
     {
         return [
             'course_id'=>['required','exists:courses,id'],
-            'title' => ['required'],
+            'title' => ['required','regex:/^[\p{Arabic} ]{6,}$/u'],
             'exam_date'=>['required','date' ,'date_format:Y-m-d',],
             'max_mark'=>['required'],
             'passing_mark'=>['required'],
         ];
     }
+public function messages(): array
+{
+    return [
+        'course_id.required' => 'معرّف الدورة مطلوب.',
+        'course_id.exists' => 'الدورة المحددة غير موجودة.',
 
-    public function messages()
-    {
-        return[''];
-    }
+        'title.required' => 'عنوان الاختبار مطلوب.',
+
+        'exam_date.required' => 'تاريخ الاختبار مطلوب.',
+        'exam_date.date' => 'تاريخ الاختبار غير صالح.',
+        'exam_date.date_format' => 'يجب أن يكون تنسيق تاريخ الاختبار على الشكل: YYYY-MM-DD.',
+
+        'max_mark.required' => 'الدرجة النهائية مطلوبة.',
+        'passing_mark.required' => 'درجة النجاح مطلوبة.',
+    ];
+}
+
 }

@@ -22,9 +22,20 @@ class StoreCourseFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'course_id' => ['required'],
-            'file_name' => ['required'],
+            // 'course_id' => ['required'],
+            'file_name' => ['required','regex:/^[\p{Arabic} ]{6,}$/u'],
             'file_path' => ['required', 'file']
         ];
     }
+
+public function messages(): array
+{
+    return [
+        // 'course_id.required' => 'معرّف الدورة مطلوب.',
+        'file_name.required' => 'اسم الملف مطلوب.',
+        'file_path.required' => 'مسار الملف مطلوب.',
+        'file_path.file' => 'يجب أن يكون المرفق ملفًا صالحًا.',
+    ];
+}
+
 }

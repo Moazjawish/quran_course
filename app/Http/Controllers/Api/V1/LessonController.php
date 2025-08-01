@@ -41,12 +41,6 @@ class LessonController extends Controller
             'lesson_date' => Carbon::now(),
             'instructor_id' =>$validated['instructor_id'],
         ]);
-//
-        // if($request->course_id)
-        // {
-        //     $lesson->courses()->attach([$validated['course_id']]);
-        // }
-//
 
         if($request->course_id)
         {
@@ -56,7 +50,6 @@ class LessonController extends Controller
             }
         }
 
-//
         return response()->json([
             'lesson' =>  new LessonResource($lesson)
         ]);
@@ -94,14 +87,13 @@ class LessonController extends Controller
         $validated = $request->all();
         $lesson = Lesson::findOrFail($id);
         $lesson->update([
-            'lesson_title' => $validated['lesson_title'],
-            'lesson_date' => $validated['lesson_date'],
+            'lesson_title'  => $validated['lesson_title'],
+            'lesson_date'   => $validated['lesson_date'],
             'instructor_id' => $validated['instructor_id'],
         ]);
 
-        if($request->course_id)
-        {
-            $lesson->courses()->sync([$validated['course_id']]);
+        if ($request->has('course_id')) {
+            $lesson->courses()->sync($validated['course_id']);
         }
 
         return response()->json([
@@ -130,14 +122,19 @@ class LessonController extends Controller
 
 public function LessonStudents($id)
 {
-    $lesson_courses = Lesson::find($id)->courses;
-    foreach($lesson_courses as $course)
-    {
-        $course_students[] =  $course->students;
-    }
+    $lesson = Lesson::with('courses.students')->findOrFail($id);
+    $students = $lesson->courses
+        ->pluck('students') // Get students from each course
+        ->flatten()         // Merge into a single collection
+        ->unique('id')      // Remove duplicates by student ID
+        ->values();         // Reindex the array
     return response()->json([
-        'students' => $course_students
+        'students' => $students,
     ]);
 }
 
 }
+/*
+what is the best approach if i have lessons each one of them need just to attach one course
+but one lesson need more than one course in laravel
+*/

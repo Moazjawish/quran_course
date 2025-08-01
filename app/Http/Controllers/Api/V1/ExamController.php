@@ -36,6 +36,7 @@ class ExamController extends Controller
     public function store(StoreExamRequest $request)
     {
         $validated = $request->all();
+
         $exam = Exam::create([
             'course_id'=> $validated['course_id'],
             'title'=> $validated['title'],
@@ -43,6 +44,7 @@ class ExamController extends Controller
             'max_mark'=> $validated['max_mark'],
             'passing_mark'=> $validated['passing_mark'],
         ]);
+
         return response()->json([
             'exam' => new ExamResource($exam),
         ]);

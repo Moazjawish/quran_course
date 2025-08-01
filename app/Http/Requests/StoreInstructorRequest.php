@@ -24,38 +24,52 @@ class StoreInstructorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', Rule::unique('instructors'), 'regex:/(^([a-zA-Z]+)(\d+)?$)/u','min:7'],
+            'name' => ['required', Rule::unique('instructors'), 'regex:/^[\p{Arabic} ]{6,}$/u','min:7'],
             'email' => ['required', Rule::unique('instructors') ],
             'password' => ['required', 'min:5', 'confirmed'],
             'certificate' => ['required'],
             'instructor_img' => ['required'],
             'phone_number' => ['required','regex:/(0)[0-9]{9}/'],
-            'quran_memorized_parts' => [''],
-            'quran_passed_parts' => [''],
+            'quran_memorized_parts' => ['required'],
+            'quran_passed_parts' => ['required'],
             'religious_qualifications' => [''],
             'address' => ['required'],
             'birth_date' => ['required','date' ,'date_format:Y-m-d'],
         ];
     }
 
-    public function messages()
-    {
-        return [
-            'name.unique' => 'the username is exist',
-            'name.regex' => 'invalide username ',
-            'email.unique' => 'the email is exist',
-            'password.min' => 'the password must be at least 5 characters',
-            'password.confirmed' => 'the password dismatch',
-            'certificate' => '',
-            'instructorImg' => '',
-            'phoneNumber.regex' => 'invalid phone number',
-            'quranMemorizedParts' => '',
-            'quranPassedParts' => '',
-            'religiousQualifications' => '',
-            'address' => '',
-            'birthDate' => '',
-            'isAdmin' => ''
-        ];
-    }
+ public function messages(): array
+{
+    return [
+        'name.required' => 'الاسم مطلوب.',
+        'name.unique' => 'الاسم مستخدم بالفعل.',
+        'name.regex' => 'يجب أن يحتوي الاسم على أحرف فقط ويمكن أن يتبعها أرقام.',
+        'name.min' => 'يجب ألا يقل الاسم عن 7 أحرف.',
+
+        'email.required' => 'البريد الإلكتروني مطلوب.',
+        'email.unique' => 'البريد الإلكتروني مستخدم بالفعل.',
+
+        'password.required' => 'كلمة المرور مطلوبة.',
+        'password.min' => 'يجب ألا تقل كلمة المرور عن 5 أحرف.',
+        'password.confirmed' => 'تأكيد كلمة المرور غير مطابق.',
+
+        'certificate.required' => 'شهادة المؤهل مطلوبة.',
+
+        'instructor_img.required' => 'صورة المعلم مطلوبة.',
+
+        'phone_number.required' => 'رقم الهاتف مطلوب.',
+        'phone_number.regex' => 'يجب أن يكون رقم الهاتف مكونًا من 10 أرقام ويبدأ بـ 0.',
+
+        'quran_memorized_parts.required' => 'عدد الأجزاء المحفوظة من القرآن مطلوب.',
+        'quran_passed_parts.required' => 'عدد الأجزاء المجتازة من القرآن مطلوب.',
+
+        'address.required' => 'العنوان مطلوب.',
+
+        'birth_date.required' => 'تاريخ الميلاد مطلوب.',
+        'birth_date.date' => 'تاريخ الميلاد غير صالح.',
+        'birth_date.date_format' => 'يجب أن يكون تنسيق تاريخ الميلاد على الشكل: YYYY-MM-DD.',
+    ];
+}
+
 }
 

@@ -28,8 +28,13 @@ class UpdateStudentExamRequest extends FormRequest
             'student_mark' => ['required'],
         ];
     }
-    public function messages()
-    {
-        return[''];
-    }
+public function messages(): array
+{
+    return [
+        'student_id.required' => 'معرّف الطالب مطلوب.',
+        'exam_id.required' => 'معرّف الامتحان مطلوب.',
+        'student_mark.required' => 'درجة الطالب مطلوبة.',
+    ];
+}
+
 }

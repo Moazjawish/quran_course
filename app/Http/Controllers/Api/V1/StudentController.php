@@ -9,6 +9,7 @@ use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Http\Resources\V1\StudentResource;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 
 class StudentController extends Controller
@@ -50,8 +51,11 @@ class StudentController extends Controller
             'address' => $validated['address'],
             'enroll_date' => $validated['enroll_date'],
             'role' => 'student',
+            'notes' => $validated['notes'],
             'reset_password_token' => $validated['reset_password_token'],
         ]);
+        $student->qr_code = Crypt::encrypt(['student_id' => $student->id]);
+        $student->save();
         $token = $student->createToken($validated['name']);
         return response()->json([
             'student' => new StudentResource($student),
@@ -110,6 +114,7 @@ class StudentController extends Controller
             'address' => $validated['address'],
             'enroll_date' => $validated['enroll_date'],
             'role' => 'student',
+            'notes' => $validated['notes'],
             'reset_password_token' => $validated['reset_password_token'],
         ]);
         return response()->json([
@@ -156,6 +161,20 @@ class StudentController extends Controller
         return response()->json([
             'student' => new StudentResource($student),
         ]);
+    }
+
+
+
+    public function generateQrTokensForAllStudents()
+    {
+        $students = Student::all();
+        foreach ($students as $student) {
+            if (!$student->qr_code) { // Avoid overwriting if already exists
+                $student->qr_code = Crypt::encrypt(['student_id' => $student->id]);
+                $student->save();
+            }
+        }
+        return response()->json(['message' => 'QR tokens generated.']);
     }
 
 }

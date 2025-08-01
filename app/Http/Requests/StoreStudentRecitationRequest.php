@@ -23,25 +23,48 @@ class StoreStudentRecitationRequest extends FormRequest
     public function rules(): array
     {
         return [
-                    'lesson_id' => ['exists:lessons,id'],
-                    'recitations' => ['array','required'],
-                    'recitations.*.student_id' => ['exists:students,id'],
-                    'recitations.*.recitation_per_page' => ['required','numeric', 'min:0'],
-                    'recitations.*.recitation_evaluation' => ['required','string'],
+            'lesson_id' => ['exists:lessons,id'],
+            'recitations' => 'required|array',
+            'recitations.*.student_id' => 'required|exists:students,id',
+            'recitations.*.recitation_per_page' => 'required|array',
+            'recitations.*.recitation_per_page.*' => 'integer|min:1',
+            'recitations.*.recitation_evaluation' => 'required|string',
+            'recitations.*.current_juz' => 'required|string',
+            'recitations.*.current_juz_page' => 'required|string',
+            'recitations.*.recitation_notes' => 'required|string|regex:/^[\p{Arabic} ]{3,}$/u',
+            'recitations.*.homework' => 'required|array',
+            'recitations.*.homework.*' => 'integer|min:1',
         ];
     }
 
     /**
      * Customize the error messages.
      */
-    public function messages(): array
-    {
-        return [
-            'lesson_id.required' => 'The Lesson ID is required.',
-            'recitations.required' => 'You must provide recitation data.',
-            'recitations.*.student_id.exists' => 'One of the students does not exist.',
-            'recitations.*.recitation_per_page.required' => 'Recitation per page is required for each student.',
-        ];
-    }
+ public function messages(): array
+{
+    return [
+        'lesson_id.exists' => 'الدرس المحدد غير موجود.',
+
+        'recitations.required' => 'بيانات التسميع مطلوبة.',
+        'recitations.array' => 'يجب أن تكون بيانات التسميع مصفوفة.',
+
+        'recitations.*.student_id.exists' => 'أحد الطلاب المحددين غير موجود.',
+
+        'recitations.*.recitation_per_page.required' => 'عدد صفحات التسميع مطلوب لكل طالب.',
+        'recitations.*.recitation_per_page.array' => 'عدد صفحات التسميع يجب أن يكون مصفوفة.',
+        'recitations.*.recitation_per_page.*.integer' => 'صفحة التسميع يجب أن تكون رقمًا صحيحًا.',
+        'recitations.*.recitation_per_page.*.min' => 'صفحة التسميع يجب أن تكون رقمًا صحيحًا على الأقل 1.',
+
+        'recitations.*.recitation_evaluation.required' => 'تقييم التسميع مطلوب لكل طالب.',
+        'recitations.*.recitation_evaluation.string' => 'تقييم التسميع يجب أن يكون نصًا.',
+
+        'recitations.*.current_juz.required' => 'جزء القرآن الحالي مطلوب لكل طالب.',
+        'recitations.*.current_juz.string' => 'جزء القرآن الحالي يجب أن يكون نصًا.',
+
+        'recitations.*.current_juz_page.required' => 'صفحة الجزء الحالي مطلوب لكل طالب.',
+        'recitations.*.current_juz_page.string' => 'صفحة الجزء الحالي يجب أن تكون نصًا.',
+    ];
+}
+
 
 }

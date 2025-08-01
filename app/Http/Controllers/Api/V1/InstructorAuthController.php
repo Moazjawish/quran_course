@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\InstructorAuthRequest;
-use App\Http\Requests\ResetPasswordRequest;
+use App\Http\Resources\V1\InstructorResource;
 use App\Models\Instructor;
+use App\Notifications\InstructorPasswordNotification;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+
 
 class InstructorAuthController extends Controller
 {
@@ -20,14 +22,14 @@ class InstructorAuthController extends Controller
         if(!$instructor || !Hash::check($validated['password'], $instructor->password))
         {
             throw ValidationException::withMessages([
-                'error' => ['The provided credentials are incorrect.'],
+                'error' => ['المعلومات غير صحيحة'],
             ]);
         }
-        return [
-            'instructor' => $instructor,
+        return response()->json([
+            'instructor' => new InstructorResource($instructor),
             'token' => $instructor->createToken('instructor_token' , ['role:instructor'])->plainTextToken,
             'message' => 'login succeessfully'
-        ];
+        ]);
     }
 
     public function logout(Request $request)
@@ -38,34 +40,66 @@ class InstructorAuthController extends Controller
         ];
     }
 
-    public function sendResetLinkEmail(Request $request)
+    public function sendOtp(Request $request)
     {
         $request->validate(['email' => 'required|email']);
-
-        $status = Password::broker('instructors')->sendResetLink(
-            $request->only('email')
-        );
-
-        return $status === Password::RESET_LINK_SENT
-            ? response()->json(['message' => 'Password reset link sent.'])
-            : response()->json(['message' => 'Unable to send reset link.'], 400);
+        $instructor = Instructor::where('email', $request->email)->first();
+        if (!$instructor) {
+            return response()->json(['message' => 'instructor not found'], 404);
+        }
+        $otp = rand(100000, 999999);
+        $instructor->reset_otp = $otp;
+        $instructor->otp_expires_at = Carbon::now()->addMinutes(10);
+        $instructor->otp_verified_at = null; 
+        $instructor->save();
+        $instructor->notify(new InstructorPasswordNotification($otp));
+        $request->session()->put('password_reset_email', $instructor->email);
+        return response()->json(['message' => 'OTP sent to your email.']);
     }
+
+
+    public function checkOtp(Request $request)
+    {
+        $request->validate([
+            'otp' => 'required|string'
+        ]);
+        $email = $request->session()->get('password_reset_email');
+        if (!$email) {
+            return response()->json(['message' => 'Email not found in session.'], 400);
+        }
+        $instructor = Instructor::where('email', $email)->first();
+        if (!$instructor ||!$instructor->reset_otp ||$instructor->reset_otp !== $request->otp ||now()->greaterThan($instructor->otp_expires_at))
+        {
+            return response()->json(['message' => 'Invalid or expired OTP.'], 400);
+        }
+        $instructor->otp_verified_at = now();
+        $instructor->save();
+        return response()->json(['message' => 'OTP is valid.']);
+    }
+
 
     // user click the link that send in email
-    public function reset(ResetPasswordRequest $request)
+    public function resetPassword(Request $request)
     {
-        $validated = $request->all();
-        $status = Password::broker('instructors')->reset(
-            $request->only($validated),
-            function ($user, $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-                ])->save();
-            }
-        );
-
-        return $status === Password::PASSWORD_RESET
-            ? response()->json(['message' => 'Password has been reset.'])
-            : response()->json(['message' => 'Failed to reset password.'], 400);
+        $request->validate(['password' => 'required|string|min:5|confirmed']);
+        $email = $request->session()->get('password_reset_email');
+        if (!$email)
+        {
+            return response()->json(['message' => 'Email session expired.'], 400);
+        }
+        $instructor = Instructor::where('email', $email)->first();
+        if (!$instructor ||!$instructor->otp_verified_at ||Carbon::parse($instructor->otp_verified_at)->addMinutes(10)->isPast())
+        {
+            return response()->json(['message' => 'OTP verification expired or invalid.'], 403);
+        }
+        $instructor->password = Hash::make($request->password);
+        $instructor->reset_otp = null;
+        $instructor->otp_expires_at = null;
+        $instructor->otp_verified_at = null;
+        $instructor->save();
+        $request->session()->forget('password_reset_email');
+        return response()->json(['message' => 'Password reset successfully.']);
     }
+
+
 }
