@@ -26,15 +26,15 @@ class StoreStudentRequest extends FormRequest
             'name' => ['required', Rule::unique('students'), 'regex:/^[\p{Arabic} ]{6,}$/u'],
             'email' => ['required' , 'email', Rule::unique('students'),],
             'password' => ['required' , 'min:3','confirmed'],
-            'certificate' => ['required' , 'min:3'],
+            'certificate' => ['required' ,  'regex:/^[\p{Arabic} ]{6,}$/u'],
             'student_img' => ['required', 'image'],
             'birth_date' => ['required'],
-            'quran_memorized_parts' => ['required' , ],
+            'quran_memorized_parts' => ['required'  ],
             'quran_passed_parts' => ['required'  ],
-            'phone_number' => ['required'  ],
-            'address' => ['required' , 'min:3'],
+            'phone_number' => ['required', 'regex:/^[0-9]{10,15}$/' ],
+            'address' => ['required' , 'regex:/^[\p{Arabic} ]{6,}$/u'],
             'enroll_date' => ['required'],
-            'reset_password_token' => ['nullable' , 'min:3', 'nullable'],
+            'notes' =>['nullable','regex:/^[\p{Arabic} ]{6,}$/u'],
         ];
     }
 
@@ -45,6 +45,7 @@ public function messages(): array
         'name.unique' => 'الاسم مستخدم بالفعل.',
         'name.regex' => 'يجب أن يحتوي الاسم على أحرف فقط ويمكن أن يتبعها أرقام.',
         'name.min' => 'يجب ألا يقل الاسم عن 7 أحرف.',
+        'name.regex' => 'الملاحظات يجب أن تكون باللغة العربية وبحد أدنى 4 أحرف.',
 
         'email.required' => 'البريد الإلكتروني مطلوب.',
         'email.email' => 'يجب إدخال بريد إلكتروني صالح.',
@@ -57,8 +58,8 @@ public function messages(): array
         'certificate.required' => 'الشهادة مطلوبة.',
         'certificate.min' => 'يجب ألا تقل الشهادة عن 3 أحرف.',
 
-        'student_img.required' => 'صورة الطالب مطلوبة.',
-        'student_img.image' => 'يجب أن يكون الملف صورة.',
+        // 'student_img.required' => 'صورة الطالب مطلوبة.',
+        // 'student_img.image' => 'يجب أن يكون الملف صورة.',
 
         'birth_date.required' => 'تاريخ الميلاد مطلوب.',
 
@@ -73,7 +74,6 @@ public function messages(): array
 
         'enroll_date.required' => 'تاريخ التسجيل مطلوب.',
 
-        'reset_password_token.min' => 'يجب ألا يقل رمز إعادة تعيين كلمة المرور عن 3 أحرف.',
     ];
 }
 

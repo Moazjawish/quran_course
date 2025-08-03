@@ -90,12 +90,10 @@ Route::group(['prefix' => 'v1',  'middleware' => 'auth:sanctum'], function(){
 
     //atten
     Route::group(['prefix' => 'atten'], function(){
-        Route::get('', [AttendanceController::class, 'index']);
-        Route::get('/{lesson_id} ', [AttendanceController::class, 'getLessonAttendances']);
-        Route::get('store/{lesson_id}', [AttendanceController::class, 'store']);
-        Route::post('update/{lesson_id}', [AttendanceController::class, 'update']);
-        Route::delete('destroy/{id}', [AttendanceController::class, 'destroy']);
-        Route::get('/qr', [AttendanceController::class, 'QrCode']);
+        Route::get('/{lesson_id} ', [AttendanceController::class, 'getLessonAttendances']); // get Attendance
+        Route::get('store/{lesson_id}', [AttendanceController::class, 'store']); //add Attendance
+        Route::post('update/{lesson_id}', [AttendanceController::class, 'update']); //update Attendance
+        Route::delete('destroy/{lesson_id}/{student_id}', [AttendanceController::class, 'destroy']);
     });
     //student_exam
     Route::group(['prefix' => 'stdExam'], function(){
@@ -118,7 +116,8 @@ Route::group(['prefix' => 'v1',  'middleware' => 'auth:sanctum'], function(){
         Route::get('/',[StudentRecitationController::class, 'index']);
         Route::get('/{lesson_id}',[StudentRecitationController::class, 'show']);
         Route::get('/course/{course_id}', [StudentRecitationController::class, 'showByCourse']);
-        Route::post('store/{course_id}/{lesson_id}',[StudentRecitationController::class, 'store']);
+        // Route::post('store/{course_id}/{lesson_id}',[StudentRecitationController::class, 'store']); // Front-end must display List of attendanced students
+        Route::post('store/{course_id}/{lesson_id}',[StudentRecitationController::class, 'storeRecitationsWithNulls']); // Front-end must display List of attendanced students
         Route::post('update/{course_id}/{lesson_id}',[StudentRecitationController::class, 'update']);
         Route::delete('delete/{lesson_id}',[StudentRecitationController::class, 'delete']);
     });

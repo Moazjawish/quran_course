@@ -52,7 +52,7 @@ class StudentController extends Controller
             'enroll_date' => $validated['enroll_date'],
             'role' => 'student',
             'notes' => $validated['notes'],
-            'reset_password_token' => $validated['reset_password_token'],
+            // 'qr_code' => $validated['qr_code'],
         ]);
         $student->qr_code = Crypt::encrypt(['student_id' => $student->id]);
         $student->save();
@@ -115,7 +115,7 @@ class StudentController extends Controller
             'enroll_date' => $validated['enroll_date'],
             'role' => 'student',
             'notes' => $validated['notes'],
-            'reset_password_token' => $validated['reset_password_token'],
+            // 'qr_code' => $validated['qr_code'],
         ]);
         return response()->json([
             'student' => new StudentResource($student),

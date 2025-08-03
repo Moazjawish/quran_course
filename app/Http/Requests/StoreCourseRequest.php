@@ -24,13 +24,13 @@ class StoreCourseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required','regex:/^[\p{Arabic} ]{2,}$/u'],
-            'title' => ['required', 'regex:/^[\p{Arabic} ]{6,}$/u', Rule::unique('courses', 'title')->ignore($this->route('id'))],
-            'description' => ['required','max:500'],
-            'level' => ['required'],
+            'type' => ['required'],
+            'title' => ['required', 'regex:/^[\p{Arabic} ]{4,}$/u', Rule::unique('courses', 'title')->ignore($this->route('id'))],
+            'description' => ['required','max:500', 'regex:/^[\p{Arabic} ]{6,}$/u'],
+            'level' => ['required','regex:/^[\p{Arabic} ]{2,}$/u'],
             'image' => ['required', 'image', 'max:2048'],
             'course_start_time' => ['required'],
-            'file_name' => ['required'],
+            'file_name' => ['required','regex:/^[\p{Arabic} ]{6,}$/u'],
             'file_path' => ['required', 'file'],
             'start_date' => ['required','date' ,'date_format:Y-m-d','after:'. Carbon::now()],
             'expected_end_date' => ['required','date','date_format:Y-m-d','after:start_date'],
@@ -46,9 +46,9 @@ class StoreCourseRequest extends FormRequest
     return [
         'type.required' => 'نوع الدورة مطلوب.',
         'type.regex' => 'يجب أن يحتوي نوع الدورة على أحرف فقط.',
-
         'title.required' => 'عنوان الدورة مطلوب.',
         'title.regex' => 'يجب أن يحتوي عنوان الدورة على أحرف فقط.',
+        'title.regex' => 'الملاحظات يجب أن تكون باللغة العربية وبحد أدنى 4 أحرف.',
 
         'description.required' => 'الوصف مطلوب.',
         'description.max' => 'يجب ألا يتجاوز الوصف 500 حرف.',

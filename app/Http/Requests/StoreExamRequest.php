@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreExamRequest extends FormRequest
 {
@@ -23,7 +24,7 @@ class StoreExamRequest extends FormRequest
     {
         return [
             'course_id'=>['required','exists:courses,id'],
-            'title' => ['required','regex:/^[\p{Arabic} ]{6,}$/u'],
+            'title' => ['required','regex:/^[\p{Arabic} ]{4,}$/u',Rule::unique('exams')],
             'exam_date'=>['required','date' ,'date_format:Y-m-d',],
             'max_mark'=>['required'],
             'passing_mark'=>['required'],
@@ -36,6 +37,7 @@ public function messages(): array
         'course_id.exists' => 'الدورة المحددة غير موجودة.',
 
         'title.required' => 'عنوان الاختبار مطلوب.',
+        'title.unique' => 'عنوان الدرس موجود.',
 
         'exam_date.required' => 'تاريخ الاختبار مطلوب.',
         'exam_date.date' => 'تاريخ الاختبار غير صالح.',

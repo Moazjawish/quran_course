@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateCourseRequest extends FormRequest
 {
@@ -23,12 +24,12 @@ class UpdateCourseRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['required','regex:/^[\p{Arabic} ]{2,}$/u'],
-            'title' => ['required', 'regex:/^[\p{Arabic} ]{6,}$/u'],
-            'description' => ['required', ],
-            'level' => ['required', ],
+            'type' => ['required',],
+            'title' => ['required', 'regex:/^[\p{Arabic} ]{6,}$/u', Rule::unique('courses', 'title')->ignore($this->route('id'))],
+            'description' => ['required','regex:/^[\p{Arabic} ]{2,}$/u' ],
+            'level' => ['required', 'regex:/^[\p{Arabic} ]{2,}$/u'],
             'image' => ['required', 'image'],
-            'file_name' => ['required'],
+            'file_name' => ['required','regex:/^[\p{Arabic} ]{2,}$/u'],
             'file_path' => ['required', 'file'],
             'start_date' => ['required','date' ,'date_format:Y-m-d','after:'. Carbon::now()],
             'expected_end_date' => ['date','date_format:Y-m-d','after:start_date'],

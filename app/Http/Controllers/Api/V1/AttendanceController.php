@@ -35,50 +35,61 @@ class AttendanceController extends Controller
      * Store a newly created resource in storage.
      */
     public function store($lesson_id)
-    {
-        $lesson = Lesson::findOrFail($lesson_id);
-        $already_exist = Attendance::where('lesson_id',$lesson_id)->exists();
-        if($already_exist)
-        {
-            return response()->json([
-                'message' => 'the lesson is already exist'
-            ]);
-        }
-        $lesson_students = $lesson->courses()->with('students')->get()->pluck('students')->flatten()->unique('id');
-        $timestamp = now();
-        $attendanceData = [];
-        foreach ($lesson_students as $student) {
-            $attendanceData[] = [
-                'lesson_id' => $lesson->id,
-                'student_id' => $student->id,
-                'student_attendance' => 0,
-                'student_attendance_time' => null,
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ];
-        }
-        DB::table('attendances')->insert($attendanceData);
-        $attendances = Attendance::where('lesson_id', $lesson->id)
-        ->whereIn('student_id', $lesson_students->pluck('id'))
-        ->get();
+{
+    // Fetch the lesson or return 404 if not found
+    $lesson = Lesson::findOrFail($lesson_id);
+
+    // Prevent duplicate attendance records for the same lesson
+    if (Attendance::where('lesson_id', $lesson_id)->exists()) {
         return response()->json([
-            'message' => 'Attendances created successfully.',
-            'count' => count($attendanceData),
-            'attendance' => AttendanceResourse::collection($attendances),
-        ], 201);
+            'message' => 'Attendance for this lesson already exists.'
+        ], 200);
     }
 
+    // Gather all unique students from the lesson's courses
+    $lesson_students = $lesson->courses
+        ->flatMap(function ($course) {
+            return $course->students;
+        })
+        ->unique('id')
+        ->values();
 
+    // Prepare the attendance records
+    $timestamp = now();
+    $attendanceData = [];
+
+    foreach ($lesson_students as $student) {
+        $attendanceData[] = [
+            'lesson_id' => $lesson->id,
+            'student_id' => $student->id,
+            'student_attendance' => 0,
+            'student_attendance_time' => null,
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ];
+    }
+
+    // Insert attendance records into the database if any students found
+    if (!empty($attendanceData)) {
+        DB::table('attendances')->insert($attendanceData);
+    }
+
+    // Retrieve and return the created attendance records
+    $attendances = Attendance::where('lesson_id', $lesson->id)
+        ->whereIn('student_id', $lesson_students->pluck('id'))
+        ->get();
+
+    return response()->json([
+        'message' => 'Attendances created successfully.',
+        'count' => count($attendanceData),
+        'attendance' => AttendanceResourse::collection($attendances),
+    ], 201);
+}
     /*
         Update the specified resource in storage.
      */
     public function update($lesson_id, Request $request)
     {
-        // $validated = $request->validate([
-        // 'student_id' => 'required|exists:students,id',
-        // 'student_attendance' => 'required|boolean',
-        // 'student_attendance_time' => 'nullable|date_format:H:i',
-        // ]);
         $validated = $request->validate([
             'qr_code' => 'required|string'
         ]);
@@ -108,19 +119,20 @@ class AttendanceController extends Controller
     /*
      * Remove the specified resource from storage.
      */
-    public function destroy($lesson_id)
+    public function destroy($lesson_id, $student_id)
     {
-        // $attendance = Attendance::where('lesson_id',$lesson_id)->with('students')->get()->pulck('students');
-        // $attendance->delete();
+        $student = Attendance::where('lesson_id', $lesson_id)->where('student_id', $student_id)->first();
+        if(!$student)
+        {
+            return response()->json([
+                'message' => 'student not found'
+            ]);
+        }
+        $student->delete();
+        return response()->json([
+            'message' => 'student deleted successfully'
+        ]);
     }
 
-    public function QrCode()
-    {
-        $payload = Crypt::encrypt([
-        's' => 2,
-        'ss' => 3,
-        ]);
-        dd($payload);
-    }
 
 }

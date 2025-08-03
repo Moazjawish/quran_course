@@ -39,6 +39,8 @@ class StoreLessonRequest extends FormRequest
             'lesson_title.required' => 'عنوان الدرس مطلوب.',
             'lesson_title.min' => 'يجب أن يحتوي عنوان الدرس على 3 أحرف على الأقل.',
             'lesson_title.unique' => 'عنوان الدرس مستخدم بالفعل.',
+            'lesson_title.regex' => 'الملاحظات يجب أن تكون باللغة العربية وبحد أدنى 4 أحرف.',
+
         ];
     }
 

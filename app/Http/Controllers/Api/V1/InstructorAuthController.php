@@ -50,7 +50,7 @@ class InstructorAuthController extends Controller
         $otp = rand(100000, 999999);
         $instructor->reset_otp = $otp;
         $instructor->otp_expires_at = Carbon::now()->addMinutes(10);
-        $instructor->otp_verified_at = null; 
+        $instructor->otp_verified_at = null;
         $instructor->save();
         $instructor->notify(new InstructorPasswordNotification($otp));
         $request->session()->put('password_reset_email', $instructor->email);
@@ -61,11 +61,12 @@ class InstructorAuthController extends Controller
     public function checkOtp(Request $request)
     {
         $request->validate([
+            'email' => 'required|email',
             'otp' => 'required|string'
         ]);
-        $email = $request->session()->get('password_reset_email');
+        $email = $request->email;
         if (!$email) {
-            return response()->json(['message' => 'Email not found in session.'], 400);
+            return response()->json(['message' => 'Email required.'], 400);
         }
         $instructor = Instructor::where('email', $email)->first();
         if (!$instructor ||!$instructor->reset_otp ||$instructor->reset_otp !== $request->otp ||now()->greaterThan($instructor->otp_expires_at))
@@ -81,11 +82,14 @@ class InstructorAuthController extends Controller
     // user click the link that send in email
     public function resetPassword(Request $request)
     {
-        $request->validate(['password' => 'required|string|min:5|confirmed']);
-        $email = $request->session()->get('password_reset_email');
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string|min:5|confirmed'
+        ]);
+        $email = $request->email;
         if (!$email)
         {
-            return response()->json(['message' => 'Email session expired.'], 400);
+            return response()->json(['message' => 'Email required.'], 400);
         }
         $instructor = Instructor::where('email', $email)->first();
         if (!$instructor ||!$instructor->otp_verified_at ||Carbon::parse($instructor->otp_verified_at)->addMinutes(10)->isPast())

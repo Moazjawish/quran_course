@@ -26,15 +26,15 @@ class UpdateStudentRequest extends FormRequest
             'name' => ['required', 'regex:/^[\p{Arabic} ]{6,}$/u', Rule::unique('students', 'name')->ignore($this->route('id'))],
             'email' => ['required' , 'email', Rule::unique('students', 'email')->ignore($this->route('id'))],
             'password' => ['required' , 'min:3','confirmed'],
-            'certificate' => ['required' , 'min:3'],
-            'student_img' => ['required'],
+            'certificate' => ['required' ,  'regex:/^[\p{Arabic} ]{6,}$/u'],
+            'student_img' => ['required','image'],
             'birth_date' => ['required'],
-            'quran_memorized_parts' => ['required'  ],
-            'quran_passed_parts' => ['required'  ],
-            'phone_number' => ['required'  ],
-            'address' => ['required' , 'min:3'],
+            'quran_memorized_parts' => ['required' ],
+            'quran_passed_parts' => ['required' ],
+            'phone_number' => ['required','regex:/^[0-9]{10,15}$/'   ],
+            'address' => ['required' ,  'regex:/^[\p{Arabic} ]{6,}$/u'],
             'enroll_date' => ['required'],
-            'reset_password_token' => ['nullable' , 'min:3', 'nullable'],
+            'notes' => ['nullable', 'regex:/^[\p{Arabic} ]{6,}$/u'],
         ];
     }
 /*
@@ -47,6 +47,7 @@ class UpdateStudentRequest extends FormRequest
         'name.regex' => 'يجب أن يحتوي الاسم على أحرف فقط ويمكن أن يتبعها أرقام.',
         'name.min' => 'يجب ألا يقل الاسم عن 7 أحرف.',
         'name.unique' => 'الاسم مستخدم بالفعل.',
+        'name.regex' => 'الملاحظات يجب أن تكون باللغة العربية وبحد أدنى 4 أحرف.',
 
         'email.required' => 'البريد الإلكتروني مطلوب.',
         'email.email' => 'يجب إدخال بريد إلكتروني صالح.',
@@ -74,7 +75,6 @@ class UpdateStudentRequest extends FormRequest
 
         'enroll_date.required' => 'تاريخ التسجيل مطلوب.',
 
-        'reset_password_token.min' => 'يجب ألا يقل رمز إعادة تعيين كلمة المرور عن 3 أحرف.',
     ];
 }
 

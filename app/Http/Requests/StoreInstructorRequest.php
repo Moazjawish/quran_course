@@ -27,13 +27,13 @@ class StoreInstructorRequest extends FormRequest
             'name' => ['required', Rule::unique('instructors'), 'regex:/^[\p{Arabic} ]{6,}$/u','min:7'],
             'email' => ['required', Rule::unique('instructors') ],
             'password' => ['required', 'min:5', 'confirmed'],
-            'certificate' => ['required'],
+            'certificate' => ['required', 'regex:/^[\p{Arabic} ]{6,}$/u'],
             'instructor_img' => ['required'],
             'phone_number' => ['required','regex:/(0)[0-9]{9}/'],
-            'quran_memorized_parts' => ['required'],
-            'quran_passed_parts' => ['required'],
-            'religious_qualifications' => [''],
-            'address' => ['required'],
+            'quran_memorized_parts' => ['required','array'],
+            'quran_passed_parts' => ['required','array'],
+            'religious_qualifications' => ['nullable','array'],
+            'address' => ['required','regex:/^[\p{Arabic} ]{6,}$/u'],
             'birth_date' => ['required','date' ,'date_format:Y-m-d'],
         ];
     }
@@ -45,6 +45,7 @@ class StoreInstructorRequest extends FormRequest
         'name.unique' => 'الاسم مستخدم بالفعل.',
         'name.regex' => 'يجب أن يحتوي الاسم على أحرف فقط ويمكن أن يتبعها أرقام.',
         'name.min' => 'يجب ألا يقل الاسم عن 7 أحرف.',
+        'name.regex' => 'الملاحظات يجب أن تكون باللغة العربية وبحد أدنى 4 أحرف.',
 
         'email.required' => 'البريد الإلكتروني مطلوب.',
         'email.unique' => 'البريد الإلكتروني مستخدم بالفعل.',

@@ -64,12 +64,12 @@ class StudentAuthController extends Controller
     public function checkOtp(Request $request)
     {
         $request->validate([
-            'otp' => 'required|string',
             'email' => 'required|string|email',
+            'otp' => 'required|string',
         ]);
         $email = $request->email;
         if (!$email) {
-            return response()->json(['message' => 'Email not found in session.'], 400);
+            return response()->json(['message' => 'Email not found.'], 400);
         }
         $student = Student::where('email', $email)->first();
         if (!$student ||!$student->reset_otp ||$student->reset_otp !== $request->otp ||now()->greaterThan($student->otp_expires_at))
@@ -85,12 +85,14 @@ class StudentAuthController extends Controller
     // user click the link that send in email
     public function resetPassword(Request $request)
     {
-        $request->validate(['password' => 'required|string|min:5|confirmed','email' => 'required|string|email']);
-        // $email = $request->session()->get('password_reset_email');
+        $request->validate([
+            'email' => 'required|string|email',
+            'password' => 'required|string|min:5|confirmed',
+        ]);
         $email = $request->email;
         if (!$email)
         {
-            return response()->json(['message' => 'Email session expired.'], 400);
+            return response()->json(['message' => 'Email is not found.'], 400);
         }
         $student = Student::where('email', $email)->first();
         if (!$student ||!$student->otp_verified_at ||Carbon::parse($student->otp_verified_at)->addMinutes(10)->isPast())

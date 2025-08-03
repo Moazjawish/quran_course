@@ -20,48 +20,55 @@ class UpdateStudentRecitationRequest extends FormRequest
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+     public function rules(): array
     {
         return [
-            'recitations' => 'required|array',
-            'recitations.*.student_id' => 'required|exists:students,id',
-            'recitations.*.recitation_per_page' => 'required|array',
-            'recitations.*.recitation_per_page.*' => 'integer|min:1',
-            'recitations.*.recitation_evaluation' => 'required|string',
-            'recitations.*.current_juz' => 'required|string',
-            'recitations.*.current_juz_page' => 'required|string',
-            'recitations.*.recitation_notes' => 'required|string|regex:/^[\p{Arabic} ]{3,}$/u',
-            'recitations.*.homework' => 'required|array',
-            'recitations.*.homework.*' => 'integer|min:1',
+            'student_id' => 'required|exists:students,id',
+            'recitation_per_page' => 'required|array|min:1',
+            'recitation_per_page.*' => 'integer|min:1',
+
+            'recitation_evaluation' => 'required|string',
+
+            'current_juz' => 'required|string',
+            'current_juz_page' => 'required|string',
+
+            'recitation_notes' => ['required', 'string', 'regex:/^[\p{Arabic} ]{3,}$/u'],
+
+            'homework' => 'required|array|min:1',
+            'homework.*' => 'integer|min:1',
         ];
     }
 
-    /**
-     * Customize the error messages.
-     */
-public function messages(): array
-{
-    return [
-        'recitations.required' => 'بيانات التسميع مطلوبة.',
-        'recitations.array' => 'بيانات التسميع يجب أن تكون مصفوفة.',
+    public function messages(): array
+    {
+        return [
+            'student_id.required' => 'معرّف الطالب مطلوب.',
+            'student_id.exists' => 'الطالب غير موجود.',
 
-        'recitations.*.student_id.required' => 'معرّف الطالب مطلوب لكل تسميع.',
-        'recitations.*.student_id.exists' => 'أحد الطلاب المحددين غير موجود.',
+            'recitation_per_page.required' => 'عدد صفحات التسميع مطلوب.',
+            'recitation_per_page.array' => 'عدد صفحات التسميع يجب أن يكون مصفوفة.',
+            'recitation_per_page.min' => 'يجب إدخال صفحة واحدة على الأقل.',
+            'recitation_per_page.*.integer' => 'صفحات التسميع يجب أن تكون أرقاماً صحيحة.',
+            'recitation_per_page.*.min' => 'صفحة التسميع يجب أن تكون على الأقل 1.',
 
-        'recitations.*.recitation_per_page.required' => 'عدد صفحات التسميع مطلوب لكل طالب.',
-        'recitations.*.recitation_per_page.array' => 'عدد صفحات التسميع يجب أن يكون مصفوفة.',
-        'recitations.*.recitation_per_page.*.integer' => 'صفحة التسميع يجب أن تكون رقماً صحيحاً.',
-        'recitations.*.recitation_per_page.*.min' => 'صفحة التسميع يجب أن تكون على الأقل 1.',
+            'recitation_evaluation.required' => 'تقييم التسميع مطلوب.',
+            'recitation_evaluation.string' => 'تقييم التسميع يجب أن يكون نصاً.',
 
-        'recitations.*.recitation_evaluation.required' => 'تقييم التسميع مطلوب لكل طالب.',
-        'recitations.*.recitation_evaluation.string' => 'تقييم التسميع يجب أن يكون نصاً.',
+            'current_juz.required' => 'الجزء الحالي مطلوب.',
+            'current_juz.string' => 'الجزء الحالي يجب أن يكون نصاً.',
 
-        'recitations.*.current_juz.required' => 'جزء القرآن الحالي مطلوب لكل طالب.',
-        'recitations.*.current_juz.string' => 'جزء القرآن الحالي يجب أن يكون نصاً.',
+            'current_juz_page.required' => 'صفحة الجزء الحالي مطلوبة.',
+            'current_juz_page.string' => 'صفحة الجزء الحالي يجب أن تكون نصاً.',
 
-        'recitations.*.current_juz_page.required' => 'صفحة الجزء الحالي مطلوب لكل طالب.',
-        'recitations.*.current_juz_page.string' => 'صفحة الجزء الحالي يجب أن تكون نصاً.',
-    ];
-}
+            'recitation_notes.required' => 'ملاحظات التسميع مطلوبة.',
+            'recitation_notes.string' => 'ملاحظات التسميع يجب أن تكون نصاً.',
+            'recitation_notes.regex' => 'ملاحظات التسميع يجب أن تكون باللغة العربية وبحد أدنى 3 أحرف.',
 
+            'homework.required' => 'الواجب مطلوب.',
+            'homework.array' => 'الواجب يجب أن يكون مصفوفة.',
+            'homework.min' => 'يجب إدخال عنصر واحد على الأقل في الواجب.',
+            'homework.*.integer' => 'الواجب يجب أن يحتوي على أرقام صحيحة فقط.',
+            'homework.*.min' => 'كل صفحة في الواجب يجب أن تكون على الأقل 1.',
+        ];
+    }
 }

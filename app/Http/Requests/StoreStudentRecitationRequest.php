@@ -22,10 +22,16 @@ class StoreStudentRecitationRequest extends FormRequest
      */
     public function rules(): array
     {
+        $lesson_id = $this->lesson_id;
         return [
             'lesson_id' => ['exists:lessons,id'],
             'recitations' => 'required|array',
-            'recitations.*.student_id' => 'required|exists:students,id',
+            'recitations.*.student_id' => [
+            'required','exists:students,id',
+                Rule::unique('student_recitation')->where(function ($query) use ($lesson_id) {
+                    return $query->where('lesson_id', $lesson_id);
+                }),
+            ],
             'recitations.*.recitation_per_page' => 'required|array',
             'recitations.*.recitation_per_page.*' => 'integer|min:1',
             'recitations.*.recitation_evaluation' => 'required|string',
@@ -63,6 +69,8 @@ class StoreStudentRecitationRequest extends FormRequest
 
         'recitations.*.current_juz_page.required' => 'صفحة الجزء الحالي مطلوب لكل طالب.',
         'recitations.*.current_juz_page.string' => 'صفحة الجزء الحالي يجب أن تكون نصًا.',
+        'recitations.*.recitation_notes.regex' => 'الملاحظات يجب أن تكون باللغة العربية وبحد أدنى 4 أحرف.',
+
     ];
 }
 
