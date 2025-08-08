@@ -13,12 +13,18 @@ return new class extends Migration
     {
         Schema::create('student_recitation', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('attendance_id');
+            $table->unsignedBigInteger('lesson_id');
             $table->unsignedBigInteger('student_id');
-            $table->integer('recitation_per_page')->nullable();
+            $table->unsignedBigInteger('course_id');
+            $table->json('recitation_per_page')->nullable();
             $table->string('recitation_evaluation')->nullable();
-            $table->foreign('attendance_id')->references('id')->on('attendances')->onDelete('cascade');
+            $table->string('recitation_notes')->nullable();
+            $table->json('homework');
+            $table->string('current_juz')->nullable();
+            $table->integer('current_juz_page')->nullable();
+            $table->foreign('lesson_id')->references('id')->on('lessons')->onDelete('cascade');
             $table->foreign('student_id')->references('id')->on('students')->onDelete('cascade');
+            $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
             $table->timestamps();
         });
     }

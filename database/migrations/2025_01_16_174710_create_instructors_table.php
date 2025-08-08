@@ -19,13 +19,15 @@ return new class extends Migration
             $table->string('certificate');
             $table->string('instructor_img');
             $table->string('phone_number');
-            $table->string('quran_memorized_parts');
-            $table->string('quran_passed_parts')->nullable();
-            $table->string('religious_qualifications')->nullable();
+            $table->json('quran_memorized_parts');
+            $table->json('quran_passed_parts')->nullable();
+            $table->json('religious_qualifications')->nullable();
             $table->string('address');
             $table->date('birth_date');
             $table->string('role');
-            $table->boolean('is_admin')->default(false);
+            $table->string('reset_otp');
+            $table->string('otp_expires_at');
+            $table->string('otp_verified_at');
             $table->timestamps();
         });
     }

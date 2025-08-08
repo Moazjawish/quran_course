@@ -29,7 +29,7 @@ class StudentResource extends JsonResource
             'email' => $this->email,
             'password' => $this->password,
             'certificate' => $this->certificate,
-            'image' => $this->student_img,
+            'student_img' => $this->student_img,
             'birth_date' => $this->birth_date,
             'quran_memorized_parts' => $this->quran_memorized_parts,
             'quran_passed_parts' => $this->quran_passed_parts,

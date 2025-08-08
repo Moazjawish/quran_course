@@ -21,7 +21,7 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-Route::group(['prefix' => 'v1',  'middleware' => 'auth:sanctum'], function(){
+Route::group(['prefix' => 'v1'], function(){
 
     // students
     Route::group(['prefix' => 'students'] ,function(){
@@ -36,29 +36,29 @@ Route::group(['prefix' => 'v1',  'middleware' => 'auth:sanctum'], function(){
             Route::post('update/{id}', [StudentController::class, 'update']);
             });
 
-    Route::middleware(['role:student'])->prefix('students')->group(function(){
+    // Route::middleware(['role:student'])->prefix('students')->group(function(){
         Route::get('/profile', [StudentController::class, 'getProfile']);
         Route::post('/updateProfile', [StudentController::class, 'updateProfile']);
-    });
+    // });
 
 
     //instructors
-    Route::middleware(['restrict_student'])->prefix('instructors')->group(function(){
-        Route::get('', [InstructorController::class, 'index']);
-        Route::get('/{id}', [InstructorController::class, 'show']);
-    });
+    // Route::middleware(['restrict_student'])->prefix('instructors')->group(function(){
+            // });
 
     // Route::middleware(['role:admin'])->prefix('instructors')->group(function(){
     Route::prefix('instructors')->group(function(){
+        Route::get('', [InstructorController::class, 'index']);
+        Route::get('/{id}', [InstructorController::class, 'show']);
         Route::post('store', [InstructorController::class, 'store']);
         Route::delete('delete/{id}', [InstructorController::class,'destroy']);
         Route::post('update/{id}',[ InstructorController::class, 'update']);
     });
 
-    Route::middleware(['role:instructor'])->prefix('instructors')->group(function(){
+    // Route::middleware(['role:instructor'])->prefix('instructors')->group(function(){
         Route::get('/profile', [InstructorController::class, 'getProfile']);
         Route::post('/updateProfile', [InstructorController::class, 'updateProfile']);
-    });
+    // });
 
     //lessons
     Route::group(['prefix' => 'lessons'] ,function(){

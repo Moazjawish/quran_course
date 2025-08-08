@@ -54,6 +54,7 @@ class StudentController extends Controller
             'notes' => $validated['notes'],
             // 'qr_code' => $validated['qr_code'],
         ]);
+        $student->save();
         $student->qr_code = Crypt::encrypt(['student_id' => $student->id]);
         $student->save();
         $token = $student->createToken($validated['name']);

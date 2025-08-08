@@ -14,8 +14,13 @@ return new class extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->string('title');
+            $table->string('description');
+            $table->string('image');
+            $table->string('level');
+            $table->string('course_start_time');
             $table->date('start_date');
             $table->date('expected_end_date')->nullable();
+            $table->string('type');
             $table->timestamps();
         });
     }
