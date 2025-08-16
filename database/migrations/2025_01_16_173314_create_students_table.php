@@ -24,12 +24,12 @@ return new class extends Migration
             $table->string("phone_number");
             $table->string("address");
             $table->date("enroll_date");
-            $table->date("notes");
-            $table->date("qr_code");
-            $table->date("reset_otp");
-            $table->date("otp_expires_at");
-            $table->date("otp_verified_at");
-            $table->date("role");
+            $table->string("notes");
+            $table->string("qr_code");
+            $table->string("reset_otp");
+            $table->string("otp_expires_at");
+            $table->string("otp_verified_at");
+            $table->string("role");
             $table->timestamps();
         });
     }

@@ -36,18 +36,14 @@ Make sure you have installed:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/quran_course.git
+1. git clone https://github.com/Moazjawish/quran_course.git
 cd quran_course
 
 2. Install backend dependencies
 composer install
 
-3. Install frontend dependencies
-npm install
-# or
-yarn install
 
-Update .env with:
+Copy .env.example to .env and update .env with:
 Database credentials:
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -56,9 +52,6 @@ DB_DATABASE=your_database
 DB_USERNAME=your_username
 DB_PASSWORD=your_password
 
-Sanctum configuration:
-APP_URL=http://127.0.0.1:8080
-FRONTEND_URL=http://localhost:3000
 
 Mailtrap email configuration:
 MAIL_MAILER=smtp
@@ -70,36 +63,30 @@ MAIL_ENCRYPTION=null
 MAIL_FROM_ADDRESS=example@example.com
 MAIL_FROM_NAME="YAKHTIMOON"
 
-5. Generate application key
+3. Generate application key
 php artisan key:generate
 
-6. Run migrations
+4. Run migrations
 php artisan migrate
 
-7. Link storage for public file access
+5. Link storage for public file access
 php artisan storage:link
 
 Running the Project
 php -S localhost:8080 -t public
-Frontend (React + Vite)
-npm run dev
-# or
-yarn dev
+
 
 Authentication Flow (Sanctum)
 1-User logs in via /api/login (students or instructors).
 2-Laravel issues a Sanctum token.
-3-React frontend stores the token in localStorage.
 4-All protected API requests include:
 Authorization: Bearer <token>
 Example API Endpoints
 Login
 POST /api/login
 Content-Type: application/json
-
 {
   "email": "moaz@gmail.com"
   "password": "11111111"
 }
 
-```
